@@ -361,9 +361,7 @@ elif page == "Prediksi banyak mahasiswa":
                 st.subheader("Ringkasan hasil prediksi")
                 st.bar_chart(results["Predicted_Status"].value_counts())
 
-# =========================================================
-# PAGE: ABOUT
-# =========================================================
+
 else:
     st.subheader("Tentang Model")
     st.markdown("""
@@ -378,12 +376,8 @@ else:
 
     **Data:** Student Performance Dataset dari Dicoding.
 
-    Model dipilih setelah dibandingkan dengan KNN, Decision Tree, SVM, dan Naive Bayes.
-    Pada evaluasi notebook, Random Forest memperoleh accuracy sekitar **77,51%**
-    dan macro F1-score sekitar **69,96%**.
-
     **Batasan penggunaan:** model menggunakan fitur akademik semester 1 dan semester 2.
-    Oleh sebab itu, hasilnya tidak boleh diposisikan sebagai prediksi dini sebelum
+    Sehingga hasilnya tidak boleh diposisikan sebagai prediksi dini sebelum
     informasi semester 2 tersedia. Performa kelas `Enrolled` juga masih lebih rendah
     dibandingkan kelas lainnya.
     """)
