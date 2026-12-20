@@ -115,3 +115,8 @@ Beberapa rekomendasi yang dapat dilakukan oleh Jaya Jaya Institut adalah:
 5. Memanfaatkan dashboard secara berkala: Menggunakan business dashboard sebagai sarana monitoring dan evaluasi kondisi mahasiswa.
 6. Menggunakan model prediksi sebagai alat pendukung: Memanfaatkan hasil prediksi Random Forest untuk membantu proses identifikasi awal, kemudian melakukan verifikasi dan pendampingan lebih lanjut oleh pihak institusi.
 
+## Akses Dashboard Metabase
+
+Email: putripitamutia99@gmail.com
+
+Password: HPsAy9CZYI?XrF
