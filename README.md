@@ -31,37 +31,93 @@ Terdapat beberapa cakupan proyek sebagai berikut:
 Sumber data: https://raw.githubusercontent.com/dicodingacademy/dicoding_dataset/main/students_performance/data.csv
 
 **Setup environment:**
-Proyek ini dikembangkan menggunakan Python versi 3.12.5 dengan dependencies sebagai berikut:
-```
-- Python 3.12.5
-- Streamlit 1.41.1
-- Pandas
-- NumPy
-- Scikit-learn 1.6.1
-- Matplotlib
-```
 Untuk menginstal seluruh dependencies, jalankan perintah:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Tools yang digunakan:
-- Google Colab / Visual Studio Code
-- Python
-- Pandas dan NumPy
-- Matplotlib
-- Scikit-learn
-- Metabase
-- Supabase
-- Streamlit Community Cloud
+#### 1. Setup Environment
+
+Proyek ini menggunakan Python 3.12.5.
+
+**Setup Environment - Shell/Terminal**
+
+1. Clone repository:
+
+```bash
+git clone <URL_REPOSITORY>
+cd <NAMA_FOLDER_PROYEK>
+```
+
+2. Buat virtual environment:
+
+```bash
+python -m venv venv
+```
+
+3. Aktifkan virtual environment:
+
+```bash
+venv\Scripts\activate
+```
+
+4. Instal seluruh library yang dibutuhkan:
+
+```bash
+pip install -r requirements.txt
+```
+
+#### 2. Menjalankan Dashboard Metabase
+
+Dashboard dikembangkan menggunakan Metabase versi `v0.46.4` dan dijalankan melalui Docker. Data mahasiswa disimpan pada database Supabase yang terhubung dengan Metabase.
+
+**Langkah-langkah menjalankan Metabase:**
+
+1. Pastikan Docker Desktop sudah terinstal dan berjalan.
+2. Pastikan file `metabase.db.mv.db` tersedia di folder proyek.
+3. Buat container Metabase menggunakan image versi `v0.46.4`:
+
+```bash
+docker run -d -p 3000:3000 --name metabase metabase/metabase:v0.46.4
+```
+
+4. Salin file database Metabase ke dalam container:
+
+```bash
+docker cp metabase.db.mv.db metabase:/metabase.db/metabase.db.mv.db
+```
+
+5. Restart container Metabase:
+
+```bash
+docker restart metabase
+```
+
+6. Tunggu hingga Metabase selesai melakukan proses startup.
+7. Buka browser dan akses:
+
+```text
+http://localhost:3000
+```
+
+8. Login menggunakan akun Metabase yang telah dikonfigurasi. Dashboard dapat diakses melalui menu **Our Analytics** (nama dashboard Jaya Jaya Institut).
+
+#### 3. Menjalankan Aplikasi Machine Learning
+
+Aplikasi prediksi status mahasiswa dikembangkan menggunakan Streamlit. Untuk menjalankan aplikasi, aktifkan virtual environment dan jalankan perintah berikut:
+
+```bash
+streamlit run app.py
+```
+
 
 ## Business Dashboard
 Business dashboard dikembangkan menggunakan Metabase untuk membantu pihak Jaya Jaya Institut memantau kondisi dan performa mahasiswa berdasarkan data yang tersedia. Terdapat beberapa informasi yang disajikan pada dashboard sebagai berikut:
 
 1. Distribusi status mahasiswa berdasarkan kategori Dropout, Enrolled, dan Graduate.
 2. Distribusi status mahasiswa berdasarkan jenis kelamin
-3. Hubungan antara kondisi keuangan mahasiswa dengan status akhir, termasuk status pembayaran biaya kuliah dan kepemilikan utang.\
+3. Hubungan antara kondisi keuangan mahasiswa dengan status akhir, termasuk status pembayaran biaya kuliah dan kepemilikan utang.
 4. Distribusi status mahasiswa berdasarkan kepemilikan beasiswa.
 5. Perbandingan usia mahasiswa berdasarkan status akhir
 6. Performa akademik mahasiswa berdasarkan jumlah mata kuliah yang disetujui dan nilai pada semester pertama maupun semester kedua.
@@ -92,17 +148,41 @@ Model yang telah dilatih disimpan dalam format .pkl dan digunakan kembali pada a
 - Buka alamat lokal yang ditampilkan oleh Streamlit pada browser
 
 ## Conclusion
-Berdasarkan hasil analisis terhadap 4.424 data mahasiswa, ditemukan bahwa kategori Graduate merupakan kelompok terbesar dengan 2.209 mahasiswa (49,93%), diikuti Dropout sebanyak 1.421 mahasiswa (32,12%) dan Enrolled sebanyak 794 mahasiswa (17,95%).
+**Analisis Performa Akademik**
 
-Hasil Exploratory Data Analysis menunjukkan adanya beberapa karakteristik yang berkaitan dengan status mahasiswa yaitu faktor akademik, khususnya jumlah mata kuliah yang berhasil diselesaikan dan nilai akademik pada semester pertama maupun kedua, menunjukkan hubungan yang kuat dengan status akhir mahasiswa.
+Berdasarkan dashboard yang telah dibuat, rata-rata nilai akademik menunjukkan perbedaan yang cukup signifikan antara mahasiswa Dropout, Enrolled, dan Graduate sebagai berikut:
 
-Selain itu, kondisi pembayaran biaya kuliah, kepemilikan utang, dan beasiswa juga memperlihatkan perbedaan distribusi status mahasiswa. Temuan tersebut bersifat deskriptif dan tidak dapat langsung diartikan sebagai hubungan sebab-akibat.
+- Mahasiswa Dropout memiliki rata-rata nilai sebesar 7,26 pada semester pertama, kemudian menurun menjadi 5,90 pada semester kedua.
+- Mahasiswa Graduate memiliki rata-rata nilai yang relatif stabil, yaitu 12,64 pada semester pertama dan meningkat menjadi 12,70 pada semester kedua. 
 
-Pada tahap pemodelan, dilakukan perbandingan lima algoritma klasifikasi. Random Forest memperoleh performa terbaik dengan accuracy sekitar **77,51%** berdasarkan hasil evaluasi model yang digunakan.
+Perbedaan ini mengindikasikan bahwa mahasiswa dengan performa akademik lebih rendah, khususnya yang mengalami penurunan nilai pada semester berikutnya, merupakan kelompok yang perlu mendapatkan perhatian terkait kondisi akademiknya
 
-Model tersebut kemudian digunakan ke dalam prototype Streamlit agar pengguna dapat melakukan prediksi status mahasiswa secara individual maupun dalam jumlah banyak. Sementara itu, dashboard Metabase menyediakan visualisasi untuk membantu pemantauan kondisi mahasiswa.
+**Analisis Kondisi Finansial**
 
-Secara keseluruhan, proyek ini menghasilkan solusi berbasis data yang dapat mendukung proses monitoring dan identifikasi mahasiswa yang berpotensi mengalami permasalahan akademik.
+Berdasarkan dasboard yang telah dibuat terdapat perbedaan proporsi pada aspek finansial antara mahasiswa Dropout, Enrolled, dan Graduate sebagai berikut:
+
+1. Tunggakan
+
+- Mahasiswa yang memiliki tunggakan menunjukkan proporsi dropout yang lebih tinggi. Dari 413 mahasiswa dengan tunggakan, sebanyak 312 mahasiswa atau sekitar 75,5% berstatus Dropout.
+- Pada mahasiswa tanpa tunggakan menunjukkan proporsi Dropout yang lebih rendah. Dari 3921 mahasiswa sekitar 28,3% berstatus Dropout.
+
+2. Beasiswa
+
+- Pada mahasiswa yang mendapatkan beasiswa menunjukkan proporsi kelulusan yang lebih tinggi yakni sekitar 86,2% dengan berstatus graduate
+- Pada mahasiswa yang tidak mendapatkan beasiswa menunjukkan proporsi kelulusan yang lebih rendah yakni sekitar 38,6.
+
+3. Ketepatan Pembayaran kuliah
+
+- Pada mahasiswa yang tidak membayar biaya kuliah tepat waktu, proporsi Dropout mencapai 86,6%, sedangkan Graduate hanya sebesar 5,5%.
+- Pada mahasiswa yang membayar biaya kuliah tepat waktu, proporsi Dropout sebesar 24,7% dan Graduate mencapai 56%.
+
+
+4. Kelompok Usia
+- Mahasiswa berusia 17–25 tahun memiliki proporsi Dropout sekitar 24,8%.
+- Mahasiswa usia 26–30 tahun, proporsi Dropout meningkat menjadi sekitar 59,8%.
+- Kelompok usia 31–35 tahun memiliki proporsi Dropout sebesar 54,4%, usia 36–40 tahun sebesar 56,3%, dan usia di atas 40 tahun sebesar 50,7%.
+
+Hasil tersebut menunjukkan bahwa tunggakan pembayaran, ketepatan pembayaran biaya kuliah, penerimaan beasiswa, dan kelompok usia memiliki keterkaitan dengan perbedaan distribusi status mahasiswa. Mahasiswa dengan tunggakan, keterlambatan pembayaran, tidak menerima beasiswa, serta mahasiswa pada kelompok usia 26 tahun ke atas menunjukkan proporsi Dropout yang relatif lebih tinggi. Temuan ini dapat menjadi bahan pertimbangan institusi dalam menentukan prioritas pemantauan dan pendampingan mahasiswa.
 
 ### Rekomendasi Action Items
 
