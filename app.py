@@ -11,7 +11,8 @@ st.set_page_config(
     layout="wide"
 )
 
-MODEL_PATH = Path(__file__).parent / "model" / "random_forest_model.pkl"
+MODEL_PATH = Path(__file__).parent / "model" / "SVM.pkl"
+SCALER_PATH = Path(__file__).parent / "model" / "scaler.pkl"
 DATA_URL = (
     "https://raw.githubusercontent.com/dicodingacademy/"
     "dicoding_dataset/main/students_performance/data.csv"
@@ -40,10 +41,9 @@ FEATURES = [
     "Unemployment_rate", "Inflation_rate", "GDP"
 ]
 
-STATUS_NAMES = {0: "Dropout", 1: "Enrolled", 2: "Graduate"}
+STATUS_NAMES = {0: "Graduate", 1: "Dropout"}
 STATUS_COLORS = {
     "Dropout": "#F2E39B",
-    "Enrolled": "#A8C6E7",
     "Graduate": "#4F80C9"
 }
 
@@ -51,7 +51,12 @@ STATUS_COLORS = {
 @st.cache_resource
 def load_model():
     with open(MODEL_PATH, "rb") as file:
-        return pickle.load(file)
+        model = pickle.load(file)
+
+    with open(SCALER_PATH, "rb") as file:
+        scaler = pickle.load(file)
+
+    return model, scaler
 
 @st.cache_data(ttl=3600)
 def load_reference_data():
@@ -59,10 +64,10 @@ def load_reference_data():
     return data
 
 try:
-    model = load_model()
+    model,scaler = load_model()
     reference_df = load_reference_data()
 except Exception as exc:
-    st.error("Model atau data referensi gagal dimuat")
+    st.error("Model,scaler atau data referensi gagal dimuat")
     st.exception(exc)
     st.stop()
 
@@ -282,33 +287,23 @@ def build_input_form():
     return values
 
 def show_prediction(input_df):
-    prediction = int(model.predict(input_df[FEATURES])[0])
-    probabilities = model.predict_proba(input_df[FEATURES])[0]
+    input_scaled = scaler.transform(input_df[FEATURES])
+    prediction = int(model.predict(input_scaled)[0])
     status = STATUS_NAMES[prediction]
 
     st.subheader("Hasil Prediksi")
     color = STATUS_COLORS[status]
+
     st.markdown(
         f'<div style="background:{color};padding:18px;border-radius:12px;'
-        f'color:#24344D;font-size:25px;font-weight:700;">Prediksi Status: {status}</div>',
+        f'color:#24344D;font-size:25px;font-weight:700;">'
+        f'Prediksi Status: {status}</div>',
         unsafe_allow_html=True
     )
-    st.write("Probabilitas prediksi untuk setiap status:")
-    probability_df = pd.DataFrame({
-        "Status": [STATUS_NAMES[int(c)] for c in model.classes_],
-        "Probabilitas": probabilities
-    }).sort_values("Probabilitas", ascending=False)
-    st.bar_chart(probability_df.set_index("Status"))
-    st.dataframe(
-        probability_df.assign(
-            **{"Probabilitas (%)": (probability_df["Probabilitas"] * 100).round(2)}
-        )[["Status", "Probabilitas (%)"]],
-        hide_index=True,
-        use_container_width=True
-    )
+
     st.caption(
-        "Hasil berikut merupakan estimasi dari model, bukan keputusan final"
-        "Gunakan hasil tersebut sebagai bahan peninjauan dan dukungan"
+        "Hasil berikut merupakan estimasi dari model, bukan keputusan final. "
+        "Gunakan hasil tersebut sebagai bahan peninjauan dan dukungan."
     )
 
 #SinglePrediction
@@ -343,13 +338,14 @@ elif page == "Prediksi banyak mahasiswa":
             if batch_features.isnull().any().any():
                 st.error("Masih ada nilai kosong pada kolom fitur. Lengkapi terlebih dahulu.")
             else:
-                predictions = model.predict(batch_features)
-                probabilities = model.predict_proba(batch_features)
+                batch_scaled = scaler.transform(batch_features)
+                predictions = model.predict(batch_scaled)
+
                 results = batch_df.copy()
-                results["Predicted_Status"] = [STATUS_NAMES[int(x)] for x in predictions]
-                for idx, class_id in enumerate(model.classes_):
-                    class_name = STATUS_NAMES[int(class_id)]
-                    results[f"Probability_{class_name}"] = probabilities[:, idx]
+                results["Predicted_Status"] = [
+                    STATUS_NAMES[int(x)] for x in predictions
+                ]
+
                 st.success(f"Prediksi selesai untuk {len(results):,} mahasiswa.")
                 st.dataframe(results.head(100), use_container_width=True)
                 st.download_button(
@@ -361,36 +357,34 @@ elif page == "Prediksi banyak mahasiswa":
                 st.subheader("Ringkasan hasil prediksi")
                 st.bar_chart(results["Predicted_Status"].value_counts())
 
-
+# =========================================================
+# PAGE: ABOUT
+# =========================================================
 else:
     st.subheader("Tentang Model")
     st.markdown("""
-    **Algoritma:** Random Forest Classifier
+    **Algoritma:** Support Vector Machine (SVM)
 
     **Target klasifikasi:**
-    - `0` = Dropout
-    - `1` = Enrolled
-    - `2` = Graduate
+    - `0` = Graduate
+    - `1` = Dropout
 
     **Jumlah fitur:** 36
 
     **Data:** Student Performance Dataset dari Dicoding.
 
+    Model SVM dipilih setelah dibandingkan dengan KNN, Decision Tree, Random Forest, dan Naive Bayes.
+
+
     **Batasan penggunaan:** model menggunakan fitur akademik semester 1 dan semester 2.
-    Sehingga hasilnya tidak boleh diposisikan sebagai prediksi dini sebelum
+    Oleh sebab itu, hasilnya tidak boleh diposisikan sebagai prediksi dini sebelum
     informasi semester 2 tersedia. Performa kelas `Enrolled` juga masih lebih rendah
     dibandingkan kelas lainnya.
     """)
     st.markdown("#### Fitur yang digunakan")
     st.dataframe(pd.DataFrame({"Nama fitur": FEATURES}), use_container_width=True, hide_index=True)
 
-    if hasattr(model, "feature_importances_"):
-        importance = pd.DataFrame({
-            "Fitur": FEATURES,
-            "Importance": model.feature_importances_
-        }).sort_values("Importance", ascending=False).head(12)
-        st.markdown("#### 12 fitur dengan tingkat kepentingan tertinggi")
-        st.bar_chart(importance.set_index("Fitur"))
+
 
 st.divider()
 st.caption("Jaya Jaya Institut · Student Status Prediction Prototype")
