@@ -129,11 +129,14 @@ Dashboard ini diharapkan dapat membantu institusi mengidentifikasi kelompok maha
 Prototype sistem machine learning dikembangkan menggunakan Streamlit untuk memprediksi status mahasiswa berdasarkan karakteristik yang dimasukkan oleh pengguna. Model yang digunakan adalah **Random Forest Classifier**, yang dipilih berdasarkan hasil perbandingan performa lima algoritma klasifikasi.
 
 Prototype menyediakan dua fitur utama:
+
 1. Prediksi Satu Mahasiswa
+
    Pengguna dapat memasukkan informasi seorang mahasiswa melalui formulir yang tersedia. Sistem kemudian memproses data tersebut menggunakan model Random Forest dan menampilkan hasil prediksi status mahasiswa.
 
 2. Prediksi Banyak Mahasiswa
-Pengguna dapat mengunggah file CSV yang berisi data beberapa mahasiswa. Sistem akan melakukan prediksi terhadap seluruh data dan menghasilkan hasil prediksi dalam bentuk tabel yang dapat diunduh.
+
+   Pengguna dapat mengunggah file CSV yang berisi data beberapa mahasiswa. Sistem akan melakukan prediksi terhadap seluruh data dan menghasilkan hasil prediksi dalam bentuk tabel yang dapat diunduh.
 
 Model yang telah dilatih disimpan dalam format .pkl dan digunakan kembali pada aplikasi Streamlit.
 
